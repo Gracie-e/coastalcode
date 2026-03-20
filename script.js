@@ -70,23 +70,32 @@
     });
   });
 
-  // Contact form
+  // Contact form — check URL for redirect status from Pages Function
   var form = document.getElementById('contactForm');
   if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      // Replace with actual form submission (Formspree, Cloudflare Workers, etc.)
-      var btn = form.querySelector('button[type="submit"]');
-      var originalText = btn.textContent;
+    var params = new URLSearchParams(window.location.search);
+    var btn = form.querySelector('button[type="submit"]');
+    var originalText = btn.textContent;
+
+    if (params.get('status') === 'success') {
       btn.textContent = 'Sent — thanks!';
       btn.disabled = true;
       btn.style.background = 'var(--amber)';
+      form.reset();
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
       setTimeout(function () {
         btn.textContent = originalText;
         btn.disabled = false;
         btn.style.background = '';
-        form.reset();
       }, 3000);
-    });
+    } else if (params.get('status') === 'error') {
+      btn.textContent = 'Something went wrong';
+      btn.style.background = '#c0392b';
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+      setTimeout(function () {
+        btn.textContent = originalText;
+        btn.style.background = '';
+      }, 3000);
+    }
   }
 })();
